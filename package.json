@@ -1,0 +1,28 @@
+{
+	"name": "main-yuk",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build",
+		"lint": "biome lint src",
+		"test": "node --test tests/*.test.mjs",
+		"pretest": "npm run build"
+	},
+	"dependencies": {
+		"@fontsource-variable/caveat": "^5.3.1",
+		"@fontsource-variable/fraunces": "^5.3.2",
+		"@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+		"lucide-react": "^1.92.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.11",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"playwright-core": "^1.66.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.4"
+	}
+}
