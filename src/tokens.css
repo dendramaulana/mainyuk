@@ -1,0 +1,42 @@
+/* Values from the Wonder-exported Beranda implementation. */
+:root {
+	--forest: #294d3b;
+	--cream: #f8f5eb;
+	--paper: #fff;
+	--mustard: #e5b94e;
+	--orange: #d98650;
+	--sage: #dde7d5;
+	--ink: #26332b;
+	--secondary: #687569;
+	--line: #e6e5dc;
+	--butter: #fcf0d1;
+	--peach: #fbe7d9;
+	--display: "Fraunces Variable", serif;
+	--hand: "Caveat Variable", cursive;
+	--edge: 20px;
+	--radius: 12px;
+	--card-radius: 21px;
+	--touch: 44px;
+	--button: 52px;
+	--gap: 12px;
+	--favorite: #af4334;
+	--nav-muted: #566158;
+	--dialog-backdrop: #26332b70;
+	--body-font: "Plus Jakarta Sans Variable", sans-serif;
+	--body-type: 500 15px / 22px var(--body-font);
+	--control-type: 700 14px / 20px var(--body-font);
+	--heading-line-height: 36px;
+	--heading-type: 600 28px / var(--heading-line-height) var(--display);
+	--annotation-type: 600 22px / 26px var(--hand);
+	--photo-caption-type: 600 17px / 19px var(--hand);
+	--flashcard-radius: 18px;
+	--catalog-card-radius: 16px;
+	--photo-radius: 5px;
+	--content-max: 480px;
+	--flashcard-shadow: 0 2px 7px #302c1b29;
+	--flashcard-back-shadow: 0 5px 10px #4a361721;
+	--flashcard-middle-shadow: 0 3px 6px #32321f1f;
+	--catalog-card-shadow: 0 3px 8px rgb(48 44 27 / 13%);
+	--photo-shadow: 0 2px 5px #302c1b2b;
+	--focus-outline: 3px solid var(--forest);
+}

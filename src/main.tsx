@@ -1,10 +1,8 @@
 import { useState, useRef, useEffect } from "react";
+import { preload } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
 	UserRound,
-	Clock3,
-	Baby,
-	ChevronDown,
 	ChevronRight,
 	Heart,
 	ArrowRight,
@@ -13,149 +11,133 @@ import {
 	LayoutGrid,
 	ChartNoAxesColumn,
 	X,
-	type LucideIcon,
 } from "lucide-react";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "@fontsource-variable/caveat/index.css";
 import "@fontsource-variable/fraunces/index.css";
 import "./style.css";
+import { activities, type Activity, type Category } from "./activities";
+import { ActivitiesPage } from "./activities-page";
+import { ActivityDetailPage } from "./activity-detail-page";
+import { activityDetails, type CatalogActivity } from "./activity-catalog";
+import { allPlayAges, allPlayTimes, PlayFilters } from "./play-filters";
+import { MemoryArtwork } from "./memory-artwork";
 import {
-	activities,
-	categories,
-	type Activity,
-	type Category,
-} from "./activities";
+	memoryDate,
+	readPlayMemories,
+	savePlayMemory,
+	type PlayMemory,
+} from "./play-memories";
 
-function Filter({
-	icon: Icon,
-	name,
-	options,
-	value,
-	change,
-}: {
-	icon: LucideIcon;
-	name: string;
-	options: string[];
-	value: string;
-	change: (v: string) => void;
-}) {
-	return (
-		<label>
-			<Icon size={18} />
-			{value}
-			<ChevronDown size={16} />
-			<select
-				aria-label={name}
-				value={value}
-				onChange={(e) => change(e.target.value)}
-			>
-				{options.map((o) => (
-					<option key={o}>{o}</option>
-				))}
-			</select>
-		</label>
-	);
-}
-function PlayFilters({
-	category,
-	choose,
-	duration,
-	setDuration,
-	age,
-	setAge,
-}: {
-	category: Category;
-	choose: (c: Category) => void;
-	duration: string;
-	setDuration: (v: string) => void;
-	age: string;
-	setAge: (v: string) => void;
-}) {
-	return (
-		<section aria-label="Pilihan bermain">
-			<div className="energy">
-				{categories.map((c, i) => (
-					<button
-						type="button"
-						key={c}
-						aria-pressed={category === c}
-						onClick={() => choose(c)}
-					>
-						<img
-							width="32"
-							height="32"
-							alt=""
-							src={`/${["cat", "sun", "kite"][i]}.svg`}
-						/>
-						{c}
-					</button>
-				))}
-			</div>
-			<div className="filters">
-				<Filter
-					name="Durasi"
-					icon={Clock3}
-					options={["10 menit", "15 menit", "20 menit"]}
-					value={duration}
-					change={setDuration}
-				/>
-				<Filter
-					name="Usia anak"
-					icon={Baby}
-					options={["2–3 tahun", "3–4 tahun", "4–6 tahun"]}
-					value={age}
-					change={setAge}
-				/>
-			</div>
-		</section>
-	);
-}
 function ActivityFlashcard({
 	item,
+	nextItem,
+	nextSaved,
 	saved,
 	toggle,
 	start,
 	next,
 }: {
 	item: Activity;
+	nextItem: Activity;
+	nextSaved: boolean;
 	saved: boolean;
 	toggle: () => void;
 	start: () => void;
-	next: () => void;
+	next: (activity: Activity) => void;
 }) {
-	return (
-		<article className="stack">
-			<div className="card">
-				<img className="cover" src={`/${item.image}.svg`} alt="" />
+	const [movingItem, setMovingItem] = useState<Activity | null>(null);
+	// A different idea selected through the filters supersedes the animation.
+	if (movingItem && movingItem !== item) setMovingItem(null);
+	const placing = movingItem === item;
+	preload(`/${nextItem.image}.svg`, { as: "image" });
+
+	function turnCard() {
+		if (placing || nextItem === item) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			next(nextItem);
+			return;
+		}
+		setMovingItem(item);
+	}
+
+	function cardFace(activity: Activity, isSaved: boolean, behind = false) {
+		return (
+			<div
+				className={behind ? "card card-behind" : "card card-front"}
+				aria-hidden={behind || undefined}
+				inert={behind || undefined}
+				onAnimationEnd={
+					behind
+						? undefined
+						: (event) => {
+								if (placing && event.target === event.currentTarget) {
+									next(nextItem);
+									setMovingItem(null);
+								}
+							}
+				}
+			>
+				<img className="cover" src={`/${activity.image}.svg`} alt="" />
 				<button
 					type="button"
 					className="circle heart"
 					aria-label="Favorit"
-					aria-pressed={saved}
-					onClick={toggle}
+					aria-pressed={isSaved}
+					aria-disabled={placing || undefined}
+					onClick={() => {
+						if (!placing) toggle();
+					}}
 				>
-					<Heart size={22} fill={saved ? "currentColor" : "none"} />
+					<Heart size={22} fill={isSaved ? "currentColor" : "none"} />
 				</button>
-				<div className="copy" aria-live="polite">
+				<div className="copy" aria-live={behind ? undefined : "polite"}>
 					<span>Ide main hari ini</span>
-					<h2>{item.title}</h2>
-					<p>{item.description}</p>
+					<div className="copy-text">
+						<h2>{activity.title}</h2>
+						<p>{activity.description}</p>
+					</div>
 				</div>
 				<div className="actions">
-					<button type="button" className="primary" onClick={start}>
+					<button
+						type="button"
+						className="primary"
+						aria-disabled={placing || undefined}
+						onClick={() => {
+							if (!placing) start();
+						}}
+					>
 						Mulai bermain <ArrowRight size={20} />
 					</button>
-					<button type="button" onClick={next}>
+					<button
+						type="button"
+						className="secondary"
+						aria-disabled={placing || undefined}
+						onClick={turnCard}
+					>
 						<Shuffle size={18} />
 						Ide lain
 					</button>
 				</div>
 			</div>
+		);
+	}
+
+	return (
+		<article className="stack" data-motion={placing ? "placing" : undefined}>
+			{cardFace(item, saved)}
+			{placing && cardFace(nextItem, nextSaved, true)}
 		</article>
 	);
 }
 const dates = ["15 Des 2026", "8 Des 2026", "2 Des 2026"];
-function Memories({ open }: { open: (i: number) => void }) {
+function Memories({
+	open,
+	memories,
+}: {
+	open: (i: number) => void;
+	memories: readonly PlayMemory[];
+}) {
 	return (
 		<section className="memories">
 			<div className="row">
@@ -165,8 +147,38 @@ function Memories({ open }: { open: (i: number) => void }) {
 				</button>
 			</div>
 			<div className="album">
-				{dates.map((date, i) => (
-					<button type="button" key={date} onClick={() => open(i)}>
+				{memories.slice(0, 3).map((memory, i) => (
+					<button
+						type="button"
+						key={memory.id}
+						onClick={() => open(i)}
+						aria-label={memory.title}
+					>
+						{memory.stamps ? (
+							<div className="memory-thumbnail">
+								<MemoryArtwork
+									photo={memory.photo}
+									illustration={memory.illustration}
+									stamps={memory.stamps}
+								/>
+							</div>
+						) : (
+							<span>
+								<img
+									src={memory.photo || memory.drawing || memory.illustration}
+									alt=""
+								/>
+							</span>
+						)}
+						{memoryDate(memory.date, true)}
+					</button>
+				))}
+				{dates.slice(0, Math.max(0, 3 - memories.length)).map((date, i) => (
+					<button
+						type="button"
+						key={date}
+						onClick={() => open(i + memories.length)}
+					>
 						<span>
 							<img src={`/photo${i}.jpg`} alt="" />
 							{i < 2 && <img src="/drawing.svg" alt="" />}
@@ -184,16 +196,35 @@ const tabs = [
 	["Favorit", Heart],
 	["Progres", ChartNoAxesColumn],
 ] as const;
-type Panel =
-	(typeof tabs)[number][0] | "Profil" | "Kenangan Bermain" | "Mulai bermain";
-function MobileNavigation({ open }: { open: (p: Panel) => void }) {
+const pagePaths = { Beranda: "/", Aktivitas: "/aktivitas" } as const;
+type Page = keyof typeof pagePaths;
+type NavigationItem = (typeof tabs)[number][0];
+type Panel = Exclude<NavigationItem, Page> | "Profil" | "Kenangan Bermain";
+
+type ActivityHistoryState = {
+	detailOrigin?: Page;
+	playPreferences?: { age: string; duration: string };
+	fromCatalog?: boolean;
+};
+
+function currentPath() {
+	return window.location.pathname.replace(/\/$/, "") || "/";
+}
+
+function MobileNavigation({
+	page,
+	open,
+}: {
+	page: Page;
+	open: (item: NavigationItem) => void;
+}) {
 	return (
-		<nav>
+		<nav aria-label="Navigasi utama">
 			{tabs.map(([name, Icon]) => (
 				<button
 					type="button"
 					key={name}
-					aria-current={name === "Beranda" ? "page" : undefined}
+					aria-current={name === page ? "page" : undefined}
 					onClick={() => open(name)}
 				>
 					<span>
@@ -205,6 +236,22 @@ function MobileNavigation({ open }: { open: (p: Panel) => void }) {
 		</nav>
 	);
 }
+
+function ActivityLinks({
+	items,
+	choose,
+}: {
+	items: readonly Activity[];
+	choose: (item: Activity) => void;
+}) {
+	return items.map((item) => (
+		<button type="button" key={item.title} onClick={() => choose(item)}>
+			{item.title}
+			<ChevronRight size={18} />
+		</button>
+	));
+}
+
 function readIds(key: string): string[] {
 	try {
 		const ids = JSON.parse(localStorage.getItem(key) ?? "[]");
@@ -215,15 +262,33 @@ function readIds(key: string): string[] {
 }
 function App() {
 	const [item, select] = useState<Activity>(activities[0]);
-	const [duration, setDuration] = useState("15 menit");
-	const [age, setAge] = useState("3–4 tahun");
+	const [category, setCategory] = useState<Category | null>(null);
+	const [duration, setDuration] = useState(allPlayTimes);
+	const [age, setAge] = useState(allPlayAges);
 	const [favorites, setFavorites] = useState(() => readIds("favorites"));
 	const [days, setDays] = useState(() => readIds("days"));
+	const [memories, setMemories] = useState(readPlayMemories);
 	const [warning, warn] = useState(false);
-	const [panel, setPanel] = useState<Panel>("Beranda");
+	const [path, setPath] = useState(currentPath);
+	const page: Page =
+		path === pagePaths.Aktivitas || path.startsWith("/aktivitas/")
+			? "Aktivitas"
+			: "Beranda";
+	const detail = activityDetails.find(
+		(entry) => path === `/aktivitas/${entry.slug}`,
+	);
+	const missingDetail =
+		page === "Aktivitas" && path !== pagePaths.Aktivitas && !detail;
+	const detailState = window.history.state as ActivityHistoryState | null;
+	const detailFromHome = detailState?.detailOrigin === "Beranda";
+	const [panel, setPanel] = useState<Panel | null>(null);
 	const [photo, setPhoto] = useState(-1);
 	const dialog = useRef<HTMLDialogElement>(null);
 	const saved = favorites.includes(item.title);
+	const ideas = category
+		? activities.filter((activity) => activity.category === category)
+		: activities;
+	const nextItem = ideas[(ideas.indexOf(item) + 1) % ideas.length] ?? item;
 	function persist(key: string, ids: string[]) {
 		try {
 			localStorage.setItem(key, JSON.stringify(ids));
@@ -231,115 +296,174 @@ function App() {
 			warn(true);
 		}
 	}
-	function toggle() {
-		const ids = saved
-			? favorites.filter((t) => t !== item.title)
-			: [...favorites, item.title];
+	function toggleFavorite(activity: Activity) {
+		const title = activity.title;
+		const ids = favorites.includes(title)
+			? favorites.filter((savedTitle) => savedTitle !== title)
+			: [...favorites, title];
 		setFavorites(ids);
 		persist("favorites", ids);
 	}
-	function finish() {
+	function recordPlayDay() {
 		const ids = [...new Set([...days, new Date().toDateString()])];
 		setDays(ids);
 		persist("days", ids);
-		setPanel("Progres");
 	}
-	function open(p: Panel) {
-		if (p === "Beranda") window.scrollTo(0, 0);
-		setPanel(p);
+	function goTo(
+		destination: string,
+		state: ActivityHistoryState | null = null,
+	) {
+		if (destination !== path) {
+			window.history.pushState(state, "", destination);
+			setPath(destination);
+		}
+		window.scrollTo(0, 0);
+	}
+	function navigate(destination: NavigationItem) {
+		if (destination === "Favorit" || destination === "Progres") {
+			setPanel(destination);
+			return;
+		}
+		goTo(pagePaths[destination]);
+	}
+	function openDetail(entry: CatalogActivity, detailOrigin: Page) {
+		goTo(`/aktivitas/${entry.slug}`, {
+			detailOrigin,
+			...(detailOrigin === "Beranda"
+				? { playPreferences: { duration, age } }
+				: {}),
+		});
+	}
+	function backFromDetail() {
+		if (
+			detailFromHome ||
+			detailState?.detailOrigin === "Aktivitas" ||
+			detailState?.fromCatalog === true
+		) {
+			window.history.back();
+		} else {
+			window.history.replaceState(null, "", pagePaths.Aktivitas);
+			setPath(pagePaths.Aktivitas);
+			window.scrollTo(0, 0);
+		}
+	}
+	function closePanel() {
+		setPanel(null);
 	}
 	useEffect(() => {
-		if (panel !== "Beranda") dialog.current?.showModal();
+		function syncPage() {
+			setPanel(null);
+			setPath(currentPath());
+		}
+		window.addEventListener("popstate", syncPage);
+		return () => window.removeEventListener("popstate", syncPage);
+	}, []);
+	useEffect(() => {
+		document.title = `Main Yuk! · ${detail?.activity.title ?? page}`;
+	}, [detail, page]);
+	useEffect(() => {
+		if (panel) dialog.current?.showModal();
 		else dialog.current?.close();
 	}, [panel]);
 	return (
 		<>
-			<main>
-				<header className="row">
-					<h1>Main Yuk!</h1>
-					<button
-						type="button"
-						aria-label="Profil"
-						className="circle"
-						onClick={() => open("Profil")}
-					>
-						<UserRound size={22} />
-					</button>
-				</header>
-				<PlayFilters
-					category={item.category}
-					choose={(c) =>
-						select(activities.find((a) => a.category === c) ?? item)
-					}
-					{...{ duration, setDuration, age, setAge }}
-				/>
-				<ActivityFlashcard
-					item={item}
-					saved={saved}
-					toggle={toggle}
-					start={() => open("Mulai bermain")}
-					next={() =>
-						select(
-							activities.find(
-								(a) => a.category === item.category && a !== item,
-							) ?? item,
-						)
-					}
-				/>
-				<Memories
-					open={(i) => {
-						setPhoto(i);
-						open("Kenangan Bermain");
-					}}
-				/>
-				{warning && (
-					<p role="alert">Data hanya tersimpan selama halaman ini terbuka.</p>
-				)}
-			</main>
-			<MobileNavigation open={open} />
-			<dialog
-				ref={dialog}
-				aria-labelledby="heading"
-				onCancel={() => open("Beranda")}
-			>
+			{page === "Aktivitas" ? (
+				<>
+					<ActivitiesPage
+						favorites={favorites}
+						toggleFavorite={toggleFavorite}
+						openProfile={() => setPanel("Profil")}
+						choose={(entry) => openDetail(entry, "Aktivitas")}
+						warning={warning}
+						hidden={Boolean(detail) || missingDetail}
+					/>
+					{(detail || missingDetail) && (
+						<ActivityDetailPage
+							key={path}
+							entry={detail}
+							saved={Boolean(
+								detail && favorites.includes(detail.activity.title),
+							)}
+							back={backFromDetail}
+							fromHome={detailFromHome}
+							playPreferences={detailState?.playPreferences}
+							toggleFavorite={() => {
+								if (detail) toggleFavorite(detail.activity);
+							}}
+							complete={recordPlayDay}
+							saveMemory={(memory) => setMemories(savePlayMemory(memory))}
+							returnHome={() => navigate("Beranda")}
+							warning={warning}
+						/>
+					)}
+				</>
+			) : (
+				<main className="home">
+					<header className="row">
+						<h1>Main Yuk!</h1>
+						<button
+							type="button"
+							aria-label="Profil"
+							className="circle"
+							onClick={() => setPanel("Profil")}
+						>
+							<UserRound size={22} />
+						</button>
+					</header>
+					<PlayFilters
+						category={category}
+						choose={(choice) => {
+							setCategory(choice === category ? null : choice);
+							if (choice !== category) {
+								select(
+									activities.find((activity) => activity.category === choice) ??
+										item,
+								);
+							}
+						}}
+						{...{ duration, setDuration, age, setAge }}
+					/>
+					<ActivityFlashcard
+						item={item}
+						saved={saved}
+						toggle={() => toggleFavorite(item)}
+						start={() => {
+							const entry = activityDetails.find(
+								(entry) => entry.activity === item,
+							);
+							if (entry) openDetail(entry, "Beranda");
+						}}
+						nextItem={nextItem}
+						nextSaved={favorites.includes(nextItem.title)}
+						next={select}
+					/>
+					<Memories
+						memories={memories}
+						open={(i) => {
+							setPhoto(i);
+							setPanel("Kenangan Bermain");
+						}}
+					/>
+					{warning && (
+						<p role="alert">Data hanya tersimpan selama halaman ini terbuka.</p>
+					)}
+				</main>
+			)}
+			{!detail && !missingDetail && (
+				<MobileNavigation page={page} open={navigate} />
+			)}
+			<dialog ref={dialog} aria-labelledby="heading" onCancel={closePanel}>
 				<div className="row">
-					<h2 id="heading">{panel === "Mulai bermain" ? item.title : panel}</h2>
+					<h2 id="heading">{panel}</h2>
 					<button
 						type="button"
 						className="circle"
 						aria-label="Tutup"
-						onClick={() => open("Beranda")}
+						onClick={closePanel}
 					>
 						<X />
 					</button>
 				</div>
-				{panel === "Mulai bermain" && (
-					<>
-						<p>
-							{duration} · {age}
-						</p>
-						<ol>
-							{item.steps.map((step) => (
-								<li key={step}>{step}</li>
-							))}
-						</ol>
-						<p>
-							{age === "2–3 tahun"
-								? "Contohkan satu gerakan dan ikuti ritme si kecil."
-								: age === "3–4 tahun"
-									? "Beri si kecil dua pilihan sederhana."
-									: "Beri si kecil giliran memimpin permainan."}{" "}
-							{duration === "10 menit"
-								? "Coba satu putaran singkat."
-								: duration === "15 menit"
-									? "Sisihkan waktu untuk bercerita."
-									: "Ulangi dengan bertukar peran."}
-						</p>
-						<button type="button" className="primary" onClick={finish}>
-							Selesai bermain
-						</button>
-					</>
-				)}
 				{panel === "Profil" && (
 					<>
 						<p>Usia anak · {age}</p>
@@ -348,28 +472,53 @@ function App() {
 					</>
 				)}
 				{panel === "Progres" && <p>{days.length} hari bermain bersama</p>}
-				{(panel === "Favorit" || panel === "Aktivitas") &&
-					activities
-						.filter((a) => panel === "Aktivitas" || favorites.includes(a.title))
-						.map((a) => (
-							<button
-								type="button"
-								key={a.title}
-								onClick={() => {
-									select(a);
-									open("Beranda");
-								}}
-							>
-								{a.title}
-								<ChevronRight size={18} />
-							</button>
-						))}
+				{panel === "Favorit" && (
+					<ActivityLinks
+						items={activities.filter((activity) =>
+							favorites.includes(activity.title),
+						)}
+						choose={(activity) => {
+							select(activity);
+							if (category !== activity.category) setCategory(null);
+							closePanel();
+							navigate("Beranda");
+						}}
+					/>
+				)}
 				{panel === "Favorit" && !favorites.length && (
 					<p>Ketuk ikon hati untuk menyimpan ide bermain.</p>
 				)}
 				{panel === "Kenangan Bermain" &&
+					memories.map((memory, index) =>
+						photo === -1 || photo === index ? (
+							<figure key={memory.id} className="saved-memory">
+								{memory.stamps ? (
+									<MemoryArtwork
+										photo={memory.photo}
+										illustration={memory.illustration}
+										stamps={memory.stamps}
+									/>
+								) : (
+									<>
+										<img
+											src={memory.photo || memory.illustration}
+											alt={memory.photo ? "Foto kenangan" : ""}
+										/>
+										{memory.drawing && (
+											<img src={memory.drawing} alt="Coretan keluarga" />
+										)}
+									</>
+								)}
+								<figcaption>
+									{memory.title} · {memoryDate(memory.date)}
+								</figcaption>
+								{memory.note && <p>{memory.note}</p>}
+							</figure>
+						) : null,
+					)}
+				{panel === "Kenangan Bermain" &&
 					dates.map((date, i) =>
-						photo === -1 || photo === i ? (
+						photo === -1 || photo === i + memories.length ? (
 							<figure key={date}>
 								<img src={`/photo${i}.jpg`} alt="Kenangan bermain" />
 								{i < 2 && <img src="/drawing.svg" alt="Gambar anak" />}

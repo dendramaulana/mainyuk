@@ -73,5 +73,77 @@ export const activities = [
 			"Bergantian membawa bekal sambil meniru langkah hewan.",
 		],
 	},
+	{
+		image: "picnic",
+		category: "Santai",
+		title: "Sambung cerita di atas selimut",
+		description:
+			"Duduk berdua di atas selimut dan bergantian menambahkan satu kalimat ke cerita.",
+		steps: [
+			"Gelar selimut dan duduk saling berhadapan.",
+			"Mulai dengan satu kalimat, misalnya “Suatu hari, seekor burung menemukan surat.”",
+			"Bergantian menambahkan satu kalimat. Kalau si kecil ingin, biarkan dia menentukan akhir ceritanya.",
+		],
+	},
+	{
+		image: "leaf",
+		category: "Santai",
+		title: "Pasangkan daun",
+		description:
+			"Amati beberapa daun dan cari pasangan berdasarkan bentuk atau warna.",
+		steps: [
+			"Letakkan beberapa daun bersih di atas baki.",
+			"Pilih satu daun, lalu ajak si kecil mencari daun lain yang mirip.",
+			"Tukar giliran memilih. Coba cari pasangan dengan aturan baru, misalnya berdasarkan bentuk.",
+		],
+	},
+	{
+		image: "boat",
+		category: "Seru",
+		title: "Peta pulau dari kertas",
+		description:
+			"Gambar pulau khayalan dan tentukan tempat perahu akan singgah.",
+		steps: [
+			"Gambar garis pantai di selembar kertas.",
+			"Ajak si kecil menambahkan tiga tempat, misalnya dermaga, kebun, dan gua.",
+			"Tunjukkan rute perahu dengan jari. Bergantian memilih tujuan dan bercerita tentang tempat itu.",
+		],
+	},
+	{
+		image: "leaf",
+		category: "Seru",
+		title: "Kolase pohon keluarga",
+		description:
+			"Susun daun gugur di atas gambar pohon sambil bercerita tentang orang-orang tersayang.",
+		steps: [
+			"Gambar batang dan ranting pohon di atas kertas.",
+			"Pilih beberapa daun. Ajak si kecil memutuskan letak tiap daun, lalu tempel bersama.",
+			"Pilih satu daun dan ceritakan kenangan bersama orang yang diingat si kecil.",
+		],
+	},
+	{
+		image: "rabbit",
+		category: "Aktif",
+		title: "Kelinci ikut irama",
+		description:
+			"Tepuk tangan untuk memberi aba-aba kapan si kecil berjalan dan berhenti seperti kelinci.",
+		steps: [
+			"Kosongkan sedikit ruang untuk bergerak.",
+			"Tepuk tangan dengan ritme pelan. Ajak si kecil melangkah mengikuti tepukan dan diam saat tepukan berhenti.",
+			"Bergantian memberi aba-aba. Si kecil boleh memilih ritme atau cara melangkahnya.",
+		],
+	},
+	{
+		image: "boat",
+		category: "Aktif",
+		title: "Seberangi sungai imajinasi",
+		description:
+			"Berjalan dari satu tepi sungai khayalan ke tepi lain sambil memilih rute sendiri.",
+		steps: [
+			"Tentukan dua tepi sungai dengan melihat tanda yang sudah ada, seperti garis ubin.",
+			"Ajak si kecil berjalan perlahan. Bayangkan ada batu besar yang harus dikelilingi.",
+			"Tukar giliran. Ikuti rute pilihan si kecil saat menyeberang kembali.",
+		],
+	},
 ] as const;
 export type Activity = (typeof activities)[number];
